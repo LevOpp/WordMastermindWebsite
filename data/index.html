@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Word Mastermind</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 10px; }
+  #slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; padding: 20px 25px; }
+  .slot { height: 70px; border-bottom: 4px solid #000; font: bold 32px Arial; text-align: center;
+          line-height: 70px; cursor: pointer; user-select: none; }
+  .slot.over { background: #eef; }
+  .row { display: grid; grid-template-columns: 40px 1fr 110px; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .row .num { font-size: 24px; }
+  .row input { font-size: 24px; padding: 4px; text-transform: lowercase; }
+  .row .result { font: bold 16px Arial; text-align: center; }
+  #tray { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin-top: 15px; }
+  .tile { border: 1px solid #444; text-align: center; font: bold 18px Arial; padding: 8px 0;
+          cursor: grab; user-select: none; background: #fff; }
+  #status { min-height: 1.5em; margin: 8px 0; font-weight: bold; }
+  .box { display: inline-block; width: 28px; height: 28px; line-height: 28px; margin: 0 3px;
+      border-radius: 4px; color: #fff; font: bold 16px Arial; text-align: center; }
+  .box.green  { background: #6aaa64; }
+  .box.yellow { background: #ffd700; color: #000; }
+  .box.red    { background: #d9534f; }
+</style>
+</head>
+<body>
+<div id="slots"></div>
+<div id="status"></div>
+<div id="rows"></div>
+<div id="tray"></div>
+
+<script>
+// white -> yellow -> green -> gray -> back to white
+const COLORS = ["#ffffff", "#ffd700", "#6aaa64", "#aaaaaa"];
+
+let answers = [], allowed = new Set(), secret = "", locked = false;
+
+const slotsEl = document.getElementById("slots");
+const rowsEl = document.getElementById("rows");
+const trayEl = document.getElementById("tray");
+const statusEl = document.getElementById("status");
+const fields = [], buttons = [], results = [];
+
+async function loadWords(file) {
+  const text = await (await fetch(file)).text();
+  return text.split("\n").map(w => w.trim().toLowerCase()).filter(Boolean);
+}
+
+function evaluateGuess(guess, answer) {
+    let green = 0, yellow = 0;
+    for (let i = 0; i < 5; i++) {
+        if (guess[i] === answer[i]) green++;           // right letter, right spot
+        else if (answer.includes(guess[i])) yellow++;  // letter is in the word, wrong spot
+    }
+    if (green === 0 && yellow === 0) return `<span class="box red"></span>`;  // no matching letters
+    return `<span class="box green">${green}</span><span class="box yellow">${yellow}</span>`;
+}
+
+function buildSlots() {
+  for (let i = 0; i < 5; i++) {
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    slot.addEventListener("dragover", e => { if (!locked) { e.preventDefault(); slot.classList.add("over"); } });
+    slot.addEventListener("dragleave", () => slot.classList.remove("over"));
+    slot.addEventListener("drop", e => {
+      e.preventDefault();
+      slot.classList.remove("over");
+      if (!locked) slot.textContent = e.dataTransfer.getData("text/plain");
+    });
+    slot.addEventListener("click", () => { if (!locked) slot.textContent = ""; });
+    slotsEl.appendChild(slot);
+  }
+}
+
+function buildRows() {
+  for (let i = 0; i < 10; i++) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span class="num">${i + 1}.</span>`;
+
+    const input = document.createElement("input");
+    input.maxLength = 5;
+    input.disabled = i !== 0;
+    input.addEventListener("keydown", e => { if (e.key === "Enter") submit(i); });
+    input.addEventListener("drop", e => e.preventDefault()); // no dropping letters into text boxes
+
+    const cell = document.createElement("div");
+    cell.className = "result";
+    const btn = document.createElement("button");
+    btn.textContent = "Submit";
+    btn.disabled = i !== 0;
+    btn.addEventListener("click", () => submit(i));
+    cell.appendChild(btn);
+
+    row.append(input, cell);
+    rowsEl.appendChild(row);
+    fields.push(input); buttons.push(btn); results.push(cell);
+  }
+}
+
+function submit(i) {
+  const guess = fields[i].value.trim().toLowerCase();
+  if (!/^[a-z]{5}$/.test(guess)) { statusEl.textContent = "Enter a 5-letter word."; return; }
+  if (!allowed.has(guess)) { statusEl.textContent = "Not in the word list."; return; }
+  statusEl.textContent = "";
+
+  fields[i].disabled = true;
+  results[i].innerHTML = evaluateGuess(guess, secret);
+
+  if (guess === secret) return endGame(`You guessed it! The word was ${secret.toUpperCase()}.`, true);
+  if (i + 1 < 10) {
+    fields[i + 1].disabled = false;
+    buttons[i + 1].disabled = false;
+    fields[i + 1].focus();
+  } else {
+    endGame(`Out of guesses! The word was ${secret.toUpperCase()}.`, false);
+  }
+}
+
+function endGame(message, won) {
+  locked = true;
+  fields.forEach(f => f.disabled = true);
+  buttons.forEach(b => b.disabled = true);
+  if (won) [...slotsEl.children].forEach((s, j) => s.textContent = secret[j].toUpperCase());
+  statusEl.textContent = message;
+}
+
+function buildTray() {
+  for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.textContent = c;
+    tile.draggable = true;
+    let state = 0;
+    tile.style.background = COLORS[0];
+    tile.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", c));
+    tile.addEventListener("click", () => {          // a drag doesn't fire click, so no extra bookkeeping
+      state = (state + 1) % COLORS.length;
+      tile.style.background = COLORS[state];
+    });
+    trayEl.appendChild(tile);
+  }
+}
+
+async function init() {
+  buildSlots(); buildRows(); buildTray();
+  answers = await loadWords("Answers.txt");
+  allowed = new Set(await loadWords("Guesses.txt"));
+  answers.forEach(w => allowed.add(w));              // every answer is also a valid guess
+  secret = answers[Math.floor(Math.random() * answers.length)];
+  // console.log("Secret word:", secret);             // uncomment for testing
+  fields[0].focus();
+}
+init();
+</script>
+</body>
+</html>
