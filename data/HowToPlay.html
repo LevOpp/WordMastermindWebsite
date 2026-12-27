@@ -1,17 +1,69 @@
-<h2>How to Play</h2>
-<p>Placeholder: replace this with your instructions.
-Objective:
-    Your goal is to guess the secret 5 letter word.
+<style>
+    .howto { font-family: Arial, sans-serif; color: #222; line-height: 1.5; font-size: 15px; }
+    .howto h2 { margin: 0 0 4px; font-size: 26px; text-align: center; }
+    .howto .tagline { text-align: center; color: #666; margin: 0 0 16px; }
+    .howto h3 { margin: 18px 0 6px; padding-bottom: 4px; font-size: 17px; color: #1f6fd0;
+        border-bottom: 2px solid #e3eefc; }
+    .howto p { margin: 6px 0; }
+    .howto ul { margin: 6px 0; padding-left: 20px; }
+    .howto li { margin-bottom: 6px; }
 
-Rules:
-    You get 10 guesses. After each guess, you will receive a clue based on how many letters in your guess match up with the word.
-    If none of your letters are in the secret word, you will receive a red square.
-    Otherwise, you will receive a yellow and green box with numbers. The yellow box counts how many letters are in the word, but the incorrect spot. The green box counts how many letters are in the correct spot in the secret word.
+    /* Callout card */
+    .howto .card { background: #f4f8fe; border-left: 4px solid #3a9bf0; border-radius: 6px;
+        padding: 8px 12px; margin: 10px 0; }
 
-Repeated letters:
-    For guesses with multiple instances of the same letter, both letters contribute independently to the clues. For example, if you guess "lolly" and the secret word is "petal"
+    /* Inline clue boxes (same colors as the game) */
+    .howto .box { width: 22px; height: 22px; line-height: 22px; font-size: 13px; margin: 0 2px;
+        vertical-align: middle; }
 
-</p>
-<ul>
-    <li>Lists, <b>bold text</b>, <i>italics</i> and images all work here.</li>
-</ul>
+    /* Example letters */
+    .howto .word { display: flex; gap: 6px; margin: 8px 0; }
+    .howto .ltr { width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 6px;
+        font: bold 18px Arial; border: 2px solid #999; background: #fff; }
+    .howto .ltr.g { background: #6aaa64; border-color: #6aaa64; color: #fff; }
+    .howto .ltr.y { background: #ffd700; border-color: #ffd700; color: #000; }
+    .howto .ltr.n { background: #aaa; border-color: #aaa; color: #fff; }
+    .howto .ex-result { margin-top: 4px; }
+</style>
+
+<div class="howto">
+    <h2>How to Play</h2>
+    <p class="tagline">Guess the secret 5-letter word in 10 tries.</p>
+
+    <h3>Objective</h3>
+    <p>Your goal is to guess the secret 5-letter word.</p>
+
+    <h3>Rules</h3>
+    <p>You get 10 guesses. After each guess, you receive a clue based on how many letters in your guess match the secret word.</p>
+    <ul>
+        <li><span class="box red"></span> <b>Red box:</b> none of your letters are in the secret word.</li>
+        <li><span class="box green">2</span> <b>Green box:</b> how many letters are in the word <b>and in the correct spot</b>.</li>
+        <li><span class="box yellow">1</span> <b>Yellow box:</b> how many letters are in the word but <b>in the wrong spot</b>.</li>
+    </ul>
+    <p>If at least one letter matches, you will see a green box and a yellow box, each with a number.</p>
+
+    <h3>Repeated Letters</h3>
+    <p>If a guess has the same letter more than once, each copy counts independently toward the clue.</p>
+    <div class="card">
+        <b>Example:</b> the secret word is <b>LUCKY</b> and you guess <b>LOLLY</b>.
+        <div class="word">
+            <div class="ltr g">L</div>
+            <div class="ltr n">O</div>
+            <div class="ltr y">L</div>
+            <div class="ltr y">L</div>
+            <div class="ltr g">Y</div>
+        </div>
+        The first L and the Y are in the correct spots, and the L's in the third and fourth spots are in the word but misplaced.
+        <div class="ex-result">Clue: <span class="box green">2</span><span class="box yellow">2</span></div>
+    </div>
+
+    <h3>The Letter Bank</h3>
+    <p>The letter bank at the bottom of the page helps you brainstorm.</p>
+    <ul>
+        <li><b>Drag</b> letters up to the blanks at the top of the page to try out arrangements. Click a filled blank to clear it.</li>
+        <li><b>Click</b> a letter to cycle its color: yellow, green, gray, then back to white. Use the colors to keep track of letters you want or don't want to use.</li>
+    </ul>
+
+    <h3>New Game</h3>
+    <p>Press the <b>New Game</b> button in the menu bar to reset the board and start with a new secret word.</p>
+</div>
