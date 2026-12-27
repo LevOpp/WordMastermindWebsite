@@ -106,8 +106,7 @@
 <div id="overlay" hidden>
     <div class="panel">
         <button class="close" id="closeBtn" aria-label="Close">✕</button>
-        <h2>How to Play</h2>
-        <p>Placeholder: replace this with your instructions.</p>
+        <div id="howText"></div>
     </div>
 </div>
 
@@ -244,10 +243,22 @@ function newGame() {
     fields[0].focus();
 }
 
+// Loads data/HowToPlay.html into the overlay
+async function loadHowToPlay() {
+    const box = document.getElementById("howText");
+    try {
+        const res = await fetch("data/HowToPlay.html");
+        if (!res.ok) throw new Error(res.status);
+        box.innerHTML = await res.text();
+    } catch (e) {
+        box.textContent = "Could not load the instructions.";
+    }
+}
 async function init() {
+    loadHowToPlay();
     answers = await loadWords("data/Answers.txt");
     allowed = new Set(await loadWords("data/Guesses.txt"));
-    answers.forEach(w => allowed.add(w));              // every answer is also a valid guess
+    answers.forEach(w => allowed.add(w));
     newGame();
 }
 
